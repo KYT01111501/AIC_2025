@@ -1,0 +1,12 @@
+natsort
+streamlit
+faiss-cpu
+numpy
+torch
+torch
+torchaudio
+ftfy
+regex
+tqdm
+git+https://github.com/openai/CLIP.git
+Pillow
