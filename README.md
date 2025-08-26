@@ -9,6 +9,7 @@ Project
 ├── source/
 │   ├── keyframes/
 │   ├── objects/
+│   ├── ocr/
 │   └── video/
 ├── app.py
 ├── build_index.py
@@ -20,3 +21,6 @@ Project
 
 **Project Pipeline**
   - mapping.py -> build_index.py -> app.py
+
+**Folder Details:**
+- `source/ocr/`: OCR text extraction results JSON
