@@ -90,6 +90,14 @@ if __name__ == "__main__":
                 else:
                     st.error(f"Image not found: {img_path}")
 
+                # Display OCR text
+                if res.get('ocr_text'):
+                    st.text_area("OCR Text", 
+                                 value=res['ocr_text'], 
+                                 height=100,
+                                 key=f"ocr_text_{keyframe_id}"
+                    )
+
                 btn_col1, btn_col2 = st.columns(2)
                 with btn_col1:
                     if st.button(f"View", key=f"view_{keyframe_id}"):
