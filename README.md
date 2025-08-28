@@ -1,8 +1,6 @@
 **Project Structure:**
 ```bash
-Project
-├── __pycache__/
-├── .vscode/
+AIC_2025/
 ├── clip-features-32/
 ├── map-keyframes/
 ├── media-info/
@@ -13,14 +11,14 @@ Project
 │   └── video/
 ├── app.py
 ├── build_index.py
-├── faiss_index.bin
-├── mapping.json
 ├── mapping.py
-└── search.py
+├── ocr_easyocr.py         # EASYOCR (main method of OCR)
+├── ocr_tesseract.py       # TESSERACT for OCR (not better enough)
+├── search.py
+├── requirements.txt
 ```
 
-**Project Pipeline**
-  - mapping.py -> build_index.py -> app.py
-
-**Folder Details:**
-- `source/ocr/`: OCR text extraction results JSON
+**Project Pipeline:**
+```
+ocr_extract.py -> mapping.py -> build_index.py -> app.py
+```
