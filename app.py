@@ -45,7 +45,7 @@ if __name__ == "__main__":
     """, unsafe_allow_html=True)
 
     st.header("Haibara AI Video Search System")
-
+    search_mode = st.radio("Search mode:", ["Image", "Transcript"], horizontal=True)
     search_term = st.text_area("Enter your query here:", height=100)
     query_id = st.text_input("Query ID (for export):", value="query-01")
 
@@ -58,13 +58,19 @@ if __name__ == "__main__":
     if search_button:
         if search_term:
             with st.spinner("Searching..."):
-                st.session_state["search_results"] = search_engine.search(
-                    text_query=search_term,
-                    top_k=20, 
-                    rerank_k=50,
-                    image_weight=0.6,
-                    object_weight=0.4
-                )
+                if search_mode == "Image":
+                    st.session_state["search_results"] = search_engine.search(
+                        text_query=search_term,
+                        top_k=20, 
+                        rerank_k=50,
+                        image_weight=0.6,
+                        object_weight=0.4
+                    )
+                else:  # Transcript search
+                    st.session_state["search_results"] = search_engine.search_transcript(
+                        text_query=search_term,
+                        top_k=20
+                    )
         else:
             st.warning("Please enter a query.")
 

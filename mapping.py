@@ -58,7 +58,12 @@ def create_mapping(base_dir, output_file):
             
             if not os.path.exists(os.path.join(base_dir, objects_json_path)):
                 objects_json_path = None
-
+            
+            transcript_candidate = os.path.join(base_dir, 'data-staging', 'transcripts', f'{video_id}.txt')
+            if os.path.exists(transcript_candidate):
+                transcript_path_str = transcript_candidate.replace('\\', '/')
+            else:
+                transcript_path_str = None    
             keyframe_entry = {
                 "keyframe_id": keyframe_id_counter,
                 "video_id": video_id,
@@ -66,7 +71,8 @@ def create_mapping(base_dir, output_file):
                 "frame_index": frame_idx,
                 "img_path": img_path,
                 "objects_json_path": objects_json_path,
-                "metadata_json_path": metadata_json_path_str
+                "metadata_json_path": metadata_json_path_str,
+                "transcript_path": transcript_path_str
             }
             
             mapping_data.append(keyframe_entry)
