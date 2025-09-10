@@ -1,6 +1,29 @@
 import os, json
 from natsort import natsorted
 import easyocr
+import cv2
+
+def preprocess_image(img_path, metadata_path):
+    img = cv2.imread(img_path)
+    if img is None:
+        raise ValueError(f"cannot read: {img_path}")
+
+    crop_bottom = False
+    if metadata_path and os.path.exists(metadata_path):
+        try:
+            with open(metadata_path, "r", encoding="utf-8") as f:
+                metadata = json.load(f)
+            author = metadata.get("author", "").lower()
+            if "60 giây" in author:
+                crop_bottom = True
+        except Exception as e:
+            print(f"cannot read metadata {metadata_path}: {e}")
+
+    if crop_bottom:
+        h, w = img.shape[:2]
+        img = img[: int(h * 0.9), :] #cut 10% of the bottom of image (ted ticker)
+
+    return img
 
 def extract_ocr(input_dir, output_dir):
     # Initialize OCR reader
@@ -32,15 +55,18 @@ def extract_ocr(input_dir, output_dir):
             img_path = os.path.join(video_path, img_file)
             json_file = os.path.splitext(img_file)[0] + '.json'
             json_path = os.path.join(output_video_dir, json_file)
+            metadata_path = os.path.join('media-info', f"{video_folder}.json")
             
             # Skip if exists
             if os.path.exists(json_path):
                 print(f"SKIP - {video_path}\\{img_file} already exists.")
                 continue
-                
+            # Preprocess image
+            img = preprocess_image(img_path, metadata_path)
+            
             try:
                 # OCR extraction
-                results = reader.readtext(img_path, detail=0, paragraph=True)
+                results = reader.readtext(img, detail=0, paragraph=True)
                 text = ' '.join(results) if results else ""
                 
                 # Save
