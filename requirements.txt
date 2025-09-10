@@ -10,3 +10,5 @@ regex
 tqdm
 git+https://github.com/openai/CLIP.git
 Pillow
+#pytesseract    #for ocr_tesseract.py 
+easyocr
