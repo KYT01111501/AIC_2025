@@ -1,6 +1,8 @@
 import streamlit as st
 import os
 from search import KeyframeSearch 
+from ocr_search import OCRSearch
+from transcript_search import TranscriptSearch
 
 @st.cache_resource
 def load_search_engine():
@@ -16,7 +18,35 @@ def load_search_engine():
     print("System is ready!")
     return engine
 
+@st.cache_resource
+def load_ocr_search_engine():
+    print("Initializing OCR search system, please wait...")
+    MAPPING_FILE = 'mapping.json'
+
+    if not os.path.exists(MAPPING_FILE):
+        st.error("Error: 'mapping.json' not found. Please run 'mapping.py' first.")
+        st.stop()
+    
+    ocr_engine = OCRSearch(MAPPING_FILE)
+    print("OCR System is ready!")
+    return ocr_engine
+
+@st.cache_resource
+def load_transcript_search_engine():
+    print("Initializing transcript search system, please wait...")
+    MAPPING_FILE = 'mapping.json'
+
+    if not os.path.exists(MAPPING_FILE):
+        st.error("Error: 'mapping.json' not found. Please run 'mapping.py' first.")
+        st.stop()
+    
+    transcript_engine = TranscriptSearch(MAPPING_FILE)
+    print("Transcript System is ready!")
+    return transcript_engine
+
 search_engine = load_search_engine()
+ocr_search_engine = load_ocr_search_engine()
+transcript_search_engine = load_transcript_search_engine()
 
 if "search_results" not in st.session_state:
     st.session_state["search_results"] = []
@@ -49,21 +79,45 @@ if __name__ == "__main__":
     search_term = st.text_area("Enter your query here:", height=100)
     query_id = st.text_input("Query ID (for export):", value="query-01")
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3, col4 = st.columns([2, 2, 2, 6])
     with col1:
-        search_button = st.button("SEARCH", type="primary")
-    # with col2:
+        search_button = st.button("Keyframe Search", type="primary")
+    with col2:
+        ocr_search_button = st.button("OCR Search")
+    with col3:
+        transcript_search_button = st.button("Transcript Search")
+    # with col4:
     #     export_button = st.button("Export Selected Keyframes") # will need this feature in the future
 
     if search_button:
         if search_term:
-            with st.spinner("Searching..."):
+            with st.spinner("Performing keyframe search..."):
                 st.session_state["search_results"] = search_engine.search(
                     text_query=search_term,
-                    top_k=20, 
+                    top_k=100, 
                     rerank_k=50,
                     image_weight=0.6,
                     object_weight=0.4
+                )
+        else:
+            st.warning("Please enter a query.")
+
+    if ocr_search_button:
+        if search_term:
+            with st.spinner("Performing OCR search..."):
+                st.session_state["search_results"] = ocr_search_engine.search(
+                    text_query=search_term,
+                    top_k=500
+                )
+        else:
+            st.warning("Please enter a query.")
+
+    if transcript_search_button:
+        if search_term:
+            with st.spinner("Performing transcript search..."):
+                st.session_state["search_results"] = transcript_search_engine.search(
+                    text_query=search_term,
+                    top_k=500
                 )
         else:
             st.warning("Please enter a query.")
