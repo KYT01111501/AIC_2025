@@ -73,7 +73,12 @@ def create_mapping(base_dir, output_file):
             ocr_json_path = os.path.join('source', 'ocr', video_id, f"{frame_name_without_ext}.json").replace('\\', '/')
             if not os.path.exists(os.path.join(base_dir, objects_json_path)):
                 objects_json_path = None
-
+            
+            transcript_candidate = os.path.join(base_dir, 'data-staging', 'transcripts', f'{video_id}.txt')
+            if os.path.exists(transcript_candidate):
+                transcript_path_str = transcript_candidate.replace('\\', '/')
+            else:
+                transcript_path_str = None    
             keyframe_entry = {
                 "keyframe_id": keyframe_id_counter,
                 "video_id": video_id,
