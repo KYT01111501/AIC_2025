@@ -1,7 +1,6 @@
 **Project Structure:**
 ```bash
 AIC_2025/
-.
 ├── clip-features-32
 ├── data-staging
 │ ├── audio
