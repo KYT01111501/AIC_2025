@@ -1,0 +1,21 @@
+# Bỏ theo dõi các thư mục lớn
+clip-features-32/
+map-keyframes/
+media-info/
+data-staging/
+Batch2/
+source/
+backup/
+.vscode/
+__pycache__/
+
+# Bỏ theo dõi tất cả thư mục con trong source trừ các thư mục cần thiết
+source/keyframes/
+source/objects/
+source/ocr/
+source/video/
+source/transcripts/
+
+# Bỏ theo dõi các file không cần thiết
+mapping.json
+faiss_index.bin
