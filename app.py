@@ -6,43 +6,32 @@ from transcript_search import TranscriptSearch
 
 @st.cache_resource
 def load_search_engine():
-    print("Initializing search system, please wait...")
     FAISS_INDEX_FILE = 'faiss_index.bin'
     MAPPING_FILE = 'mapping.json'
 
     if not os.path.exists(FAISS_INDEX_FILE) or not os.path.exists(MAPPING_FILE):
-        st.error("Error: 'faiss_index.bin' or 'mapping.json' not found. Please run 'mapping.py' and 'build_index.py' first.")
+        st.error("Error: 'faiss_index.bin' or 'mapping.json' not found. Run 'mapping.py' and 'build_index.py' first.")
         st.stop()
     
-    engine = KeyframeSearch(FAISS_INDEX_FILE, MAPPING_FILE)
-    print("System is ready!")
-    return engine
+    return KeyframeSearch(FAISS_INDEX_FILE, MAPPING_FILE)
 
 @st.cache_resource
 def load_ocr_search_engine():
-    print("Initializing OCR search system, please wait...")
     MAPPING_FILE = 'mapping.json'
-
     if not os.path.exists(MAPPING_FILE):
-        st.error("Error: 'mapping.json' not found. Please run 'mapping.py' first.")
+        st.error("Error: 'mapping.json' not found. Run 'mapping.py' first.")
         st.stop()
     
-    ocr_engine = OCRSearch(MAPPING_FILE)
-    print("OCR System is ready!")
-    return ocr_engine
+    return OCRSearch(MAPPING_FILE)
 
 @st.cache_resource
 def load_transcript_search_engine():
-    print("Initializing transcript search system, please wait...")
     MAPPING_FILE = 'mapping.json'
-
     if not os.path.exists(MAPPING_FILE):
-        st.error("Error: 'mapping.json' not found. Please run 'mapping.py' first.")
+        st.error("Error: 'mapping.json' not found. Run 'mapping.py' first.")
         st.stop()
     
-    transcript_engine = TranscriptSearch(MAPPING_FILE)
-    print("Transcript System is ready!")
-    return transcript_engine
+    return TranscriptSearch(MAPPING_FILE)
 
 search_engine = load_search_engine()
 ocr_search_engine = load_ocr_search_engine()
@@ -54,7 +43,6 @@ if "search_results" not in st.session_state:
 @st.dialog("Play Source Video")
 def play_dialog(video_id, timestamp):
     video_path = os.path.join('source', 'video', f"{video_id}.mp4")
-    
     if os.path.exists(video_path):
         st.write(f"Playing video: {video_id}.mp4")
         st.video(video_path, start_time=int(timestamp))
@@ -71,6 +59,7 @@ if __name__ == "__main__":
     st.markdown("""
         <style>
         button[title="View fullscreen"]{ visibility: hidden; }
+        mark { background-color: yellow; color: black; }
         </style>
     """, unsafe_allow_html=True)
 
@@ -86,8 +75,6 @@ if __name__ == "__main__":
         ocr_search_button = st.button("OCR Search")
     with col3:
         transcript_search_button = st.button("Transcript Search")
-    # with col4:
-    #     export_button = st.button("Export Selected Keyframes") # will need this feature in the future
 
     if search_button:
         if search_term:
@@ -122,7 +109,7 @@ if __name__ == "__main__":
         else:
             st.warning("Please enter a query.")
 
-    # Display results if they exist
+    # Display results
     if st.session_state["search_results"]:
         results = st.session_state["search_results"]
         
@@ -130,28 +117,29 @@ if __name__ == "__main__":
         for i, res in enumerate(results):
             col = cols[i % 4]
             with col:
-                # Get info from the result
                 img_path = res['image_path']
                 video_id = res['video_id']
                 timestamp = res['timestamp']
                 frame_index = res['frame_index']
                 score = res['final_score']
                 keyframe_id = res['keyframe_id']
-                
-                # Display image and score
+                method = res.get("method", "N/A")
+                transcript_text = res.get("text", "")
+
+                # Show image + method
                 if os.path.exists(img_path):
-                    st.image(img_path, caption=f"Score: {score:.4f}", width=350)
+                    st.image(img_path, caption=f"[{method}] Score: {score:.4f}", width=350)
                 else:
                     st.error(f"Image not found: {img_path}")
 
-                # Display OCR text
-                if res.get('ocr_text'):
-                    st.text_area("OCR Text", 
-                                 value=res['ocr_text'], 
-                                 height=100,
-                                 key=f"ocr_text_{keyframe_id}"
+                # Show transcript with highlight
+                if transcript_text:
+                    st.markdown(
+                        f"<div style='background:#262730;color:white;padding:10px;border-radius:5px;margin-bottom:10px;'>{transcript_text}</div>",
+                        unsafe_allow_html=True
                     )
 
+                # Buttons
                 btn_col1, btn_col2 = st.columns(2)
                 with btn_col1:
                     if st.button(f"View", key=f"view_{keyframe_id}"):
@@ -159,6 +147,3 @@ if __name__ == "__main__":
                 with btn_col2:
                     if st.button(f"Zoom", key=f"zoom_{keyframe_id}"):
                         zoom_image_dialog(img_path, f"Video: {video_id}, Timestamp: {timestamp:.2f}s, Frame Index: {frame_index}, Score: {score:.4f}")
-
-    # if export_button:
-        # Implement export in future
