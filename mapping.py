@@ -87,6 +87,7 @@ def create_mapping(base_dir, output_file):
                 "img_path": img_path,
                 "objects_json_path": objects_json_path,
                 "ocr_json_path": ocr_json_path, #update OCR path
+                "transcript_path": transcript_path_str, #transcript path
                 "metadata_json_path": metadata_json_path_str
             }
             
