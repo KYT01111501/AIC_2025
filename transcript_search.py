@@ -105,6 +105,6 @@ class TranscriptSearch:
                 "text": self._highlight(seg_meta["text"], text_query)
             })
 
-        # Merget and sort results by final_score
+        # Merge and sort results by final_score
         results = sorted(results, key=lambda x: x["final_score"], reverse=True)
         return results[:top_k]
