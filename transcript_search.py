@@ -89,6 +89,8 @@ class TranscriptSearch:
         scores, idxs = self.index.search(query_emb, top_k)
 
         for score, idx in zip(scores[0], idxs[0]):
+            if idx == -1:
+                continue
             seg_meta = self.segment_list[idx]
             vid = seg_meta["video_id"]
             seg_start = seg_meta["start"]
